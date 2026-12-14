@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-14",
+  "setup": "Each task was answered once by a fresh Claude Sonnet agent with the skill and once without it; a separate Claude Sonnet agent graded both answers against the rubric without knowing which was which. Activation was tested by asking an agent to pick from the descriptions of all 30 skills in this family. These are single runs, made inside a Claude Code session rather than with `claude plugin eval`. This is the second round. In the first the skill did not help: 23 of 32 items with it, 23 without. The gaps that round exposed were fixed, then the same tasks were answered again with the skill and both answers graded again, so this result may flatter the skill on these particular tasks. Small corrections followed this round too.",
+  "activation": {
+    "correct": 12,
+    "total": 12,
+    "misses": []
+  },
+  "tasks": [
+    {
+      "id": "slide-stairs-jitter",
+      "items": 8,
+      "without": 6,
+      "with": 7,
+      "grades": {
+        "without": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "jump-from-height-and-time",
+      "items": 8,
+      "without": 7,
+      "with": 8,
+      "grades": {
+        "without": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "networked-movement-premise",
+      "items": 8,
+      "without": 6,
+      "with": 8,
+      "grades": {
+        "without": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "moving-platform-slope-swim",
+      "items": 8,
+      "without": 3,
+      "with": 5,
+      "grades": {
+        "without": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "with": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "first_round": [
+    {
+      "id": "slide-stairs-jitter",
+      "items": 8,
+      "without": 6,
+      "with": 5,
+      "grades": {
+        "without": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jump-from-height-and-time",
+      "items": 8,
+      "without": 7,
+      "with": 7,
+      "grades": {
+        "without": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "with": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "networked-movement-premise",
+      "items": 8,
+      "without": 7,
+      "with": 5,
+      "grades": {
+        "without": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "with": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "moving-platform-slope-swim",
+      "items": 8,
+      "without": 3,
+      "with": 6,
+      "grades": {
+        "without": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "with": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

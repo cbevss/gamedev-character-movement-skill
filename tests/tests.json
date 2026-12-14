@@ -1,0 +1,99 @@
+[
+  {
+    "name": "install test dependencies",
+    "cmd": [
+      "npm",
+      "ci",
+      "--ignore-scripts"
+    ],
+    "requires": [
+      "npm"
+    ]
+  },
+  {
+    "name": "type-check the three.js and Rapier example",
+    "cmd": [
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "tests/tsconfig.json"
+    ],
+    "requires": [
+      "node"
+    ]
+  },
+  {
+    "name": "three.js and Rapier behaviour tests",
+    "cmd": [
+      "node",
+      "--test",
+      "tests/rapier.test.ts"
+    ],
+    "requires": [
+      "node"
+    ]
+  },
+  {
+    "name": "movement tool tests",
+    "cmd": [
+      "python",
+      "tests/test_tool.py"
+    ],
+    "requires": [
+      "python"
+    ]
+  },
+  {
+    "name": "movement tool help and exit codes",
+    "cmd": [
+      "python",
+      "scripts/movement_tool.py",
+      "jump",
+      "--height",
+      "1.2",
+      "--time",
+      "0.4"
+    ],
+    "requires": [
+      "python"
+    ]
+  },
+  {
+    "name": "MoveKit core tests (.NET 8)",
+    "cmd": [
+      "dotnet",
+      "run",
+      "--project",
+      "tests/dotnet/MoveKit.Tests",
+      "-c",
+      "Release"
+    ],
+    "requires": [
+      "dotnet"
+    ]
+  },
+  {
+    "name": "godot character motor syntax",
+    "cmd": [
+      "gdparse",
+      "examples/godot/character_motor.gd"
+    ],
+    "requires": [
+      "gdparse"
+    ],
+    "optional": "gdparse is a Python tool that may not be installed"
+  },
+  {
+    "name": "bevy movement tests",
+    "cmd": [
+      "cargo",
+      "test",
+      "--locked"
+    ],
+    "cwd": "examples/bevy",
+    "requires": [
+      "cargo"
+    ],
+    "optional": "needs a Rust toolchain and a first-time crate download"
+  }
+]

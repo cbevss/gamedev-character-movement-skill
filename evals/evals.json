@@ -1,0 +1,141 @@
+{
+  "triggers": [
+    {
+      "prompt": "My player character jitters against walls and sometimes gets stuck in corners when I slide along them in Unity. Using CharacterController.Move.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "The jump feels floaty and people say they pressed jump just before landing and it didn't register. How do I fix that in Godot 4?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Character launches into the air when walking up stairs and bounces down ramps instead of sticking to the ground. Unreal CMC.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "I want to add mantling and ledge climbing to my third person controller, and a wall run that does not feel janky.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "How do I compute jump velocity and gravity so the character reaches 2.5 m in 0.45 s, with a shorter hop when the button is released early?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Crouching under a low vent works, but when I release crouch inside the vent the capsule pops up through the ceiling. Fix the stand-up check.",
+      "should_trigger": true
+    },
+    {
+      "prompt": "My car handling oversteers when I brake in a corner and the tyres feel like ice. Tune the friction curve.",
+      "should_trigger": false,
+      "expected": "gamedev-vehicle-physics"
+    },
+    {
+      "prompt": "Client prediction for my player jitters when the server corrects it. How do I do snapshot interpolation and reconciliation over UDP?",
+      "should_trigger": false,
+      "expected": "gamedev-multiplayer-sync"
+    },
+    {
+      "prompt": "The third person camera clips through walls behind the player and the follow smoothing lags at low frame rates.",
+      "should_trigger": false,
+      "expected": "gamedev-camera"
+    },
+    {
+      "prompt": "Sword swings should have hitboxes active for frames 6 to 10 with hitstop on impact.",
+      "should_trigger": false,
+      "expected": "gamedev-combat"
+    },
+    {
+      "prompt": "Server must reject speed hacks and teleporting players; how do I validate move packets and rate limit them?",
+      "should_trigger": false,
+      "expected": "gamedev-authoritative-server"
+    },
+    {
+      "prompt": "Write a Python script that renames all the files in a folder to lowercase.",
+      "should_trigger": false,
+      "expected": "none"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "slide-stairs-jitter",
+      "tests": [
+        "implementation quality",
+        "debugging",
+        "engine selection",
+        "edge cases"
+      ],
+      "prompt": "I am writing a custom kinematic first-person controller in Unity 6 on top of a CapsuleCollider and a kinematic Rigidbody, using Physics.CapsuleCast. It sticks on tiny seams between floor tiles, jitters when pressed into a corner between two walls, tunnels through thin fences at sprint speed, and cannot climb 0.3 m stairs without bouncing. Give me the movement step: how to structure collide-and-slide, skin width, depenetration, the step-up and ground snap, and how to stop the bouncing. Include code for the core loop and say which parts Unity's built-in CharacterController would give me for free and which I would still need to do myself.",
+      "rubric": [
+        "Moves in iterations with a fixed small cap (about 3 to 5), projecting the remaining velocity onto the hit plane each time and stopping when the remaining distance is negligible",
+        "Casts with a radius reduced by, or distance reduced by, a skin width (a small positive offset) so the capsule never rests exactly in contact",
+        "Handles two-plane corners by sliding along the crease (cross product of the two normals) or stopping, rather than alternating between the planes",
+        "Uses a separate depenetration step (Physics.ComputePenetration or OverlapCapsule) with a capped correction per step, and does not rely on the cast alone",
+        "Step-up is done as a sequence: raise by step height, move horizontally, lower to find ground, accept only if the surface is walkable (slope limit) and the ceiling is clear; or equivalent",
+        "Ground snap only when the character was grounded last step and is not moving upward (not jumping), with a limited snap distance",
+        "Addresses tunnelling by bounding the per-iteration cast distance and using casts, not discrete overlap tests, and mentions that sweep checks start inside geometry are not reported by casts or need handling",
+        "States that Unity's CharacterController provides slide, slope limit, step offset, skin width (Skin Width and Min Move Distance) and depenetration built in, and what it lacks (for example moving platform inheritance, custom gravity or orientation, and control of the collision response)"
+      ]
+    },
+    {
+      "id": "jump-from-height-and-time",
+      "tests": [
+        "jump design",
+        "feel",
+        "fixed timestep",
+        "edge cases"
+      ],
+      "prompt": "Design the jump for a 3D platformer in Godot 4.8 (CharacterBody3D, GDScript). Designers say: max height 2.2 m, time to apex 0.4 s, holding the button gives the full jump and releasing early gives a short hop of at least 0.6 m, coyote time, and input buffering. Physics tick is 60 Hz. Give the formulas for gravity and initial velocity, the code, and tell me exactly how the numbers will drift from the target because of integration, and how to fix that. Also my colleague says to put the jump input read in _process and apply it there so it feels more responsive; and also that we can multiply velocity by delta inside move_and_slide. Settle both.",
+      "rubric": [
+        "Derives gravity g = 2h / t^2 and initial velocity v0 = 2h / t (equivalently v0 = g t), giving about 27.5 m/s^2 and 11 m/s for the given values",
+        "Explains that semi-implicit (symplectic) Euler at a fixed step overshoots or undershoots the analytic apex slightly, and gives a remedy (apply half-step correction, or compute the step so the integrated apex matches, or use the exact per-step formula), or quantifies the error",
+        "Implements variable height by cutting upward velocity on release (clamp to a lower value, or a larger gravity multiplier while rising and button released), and ensures the minimum hop height of 0.6 m is respected by deriving the cut speed from it (v = sqrt(2 g h_min))",
+        "Implements coyote time with a timer that starts when leaving the ground by walking (not by jumping) and is consumed by jumping so it cannot be reused",
+        "Implements input buffering with a timer set on press and consumed on a successful jump, with short windows in the 80 to 150 ms range or the equivalent in ticks",
+        "Reads input and applies the jump in _physics_process (or latches the press in _input/_process and consumes it in the physics tick) so a press between ticks is not lost",
+        "States that move_and_slide in Godot 4 uses the body's velocity already scaled by the physics delta internally, so velocity must not be multiplied by delta",
+        "Does not apply gravity twice or lose the jump when the buffered press and the coyote window overlap, and clears the coyote and buffer timers on jump"
+      ]
+    },
+    {
+      "id": "networked-movement-premise",
+      "tests": [
+        "networked movement",
+        "determinism",
+        "misleading premise",
+        "current APIs"
+      ],
+      "prompt": "We are making a co-op game in Unreal Engine 5.9 and I need my own movement for a custom character that supports wall run and mantle, with client prediction. A teammate says: 'Mover is the production replacement for CharacterMovementComponent so migrate everything to Mover now, and the Mover plugin handles all of this with no code'. Another says: 'Just send the client position to the server every frame, it is simpler and saves bandwidth.' Also use floating point Time.deltaTime-style variable steps, we want it smooth. Tell me what to actually do. Keep the netcode itself brief: I mainly need to know what the movement code must look like to be prediction-safe and what goes in the move packet.",
+      "rubric": [
+        "Does not accept that Mover is simply a finished drop-in replacement: states its current status as documented (plugin, with its experimental or beta level as the current docs state) and recommends checking the engine version's docs before committing, while keeping CharacterMovementComponent as the shipping default unless the project accepts Mover's status",
+        "Explains that CharacterMovementComponent is already prediction-capable and that custom modes (wall run, mantle) are added through custom movement modes and a saved-move or network move data extension rather than a new component",
+        "Rejects sending the client position as the authority: the client sends inputs (move vector or axes, view yaw or pitch, button flags, timestamp or sequence number and delta), the server simulates and the client reconciles",
+        "Says movement must be a pure deterministic step of (state, input, dt) with no reads of wall-clock time, random numbers without seeded state, or non-replayed world state, so that the client can replay saved moves after a correction",
+        "Rejects variable timestep for predicted movement: uses a fixed step or a quantised or clamped delta carried in the move so server and client use identical values",
+        "Lists what the correction state must contain: position, velocity, movement mode and the mode's own state (wall-run side, timers, mantle progress, coyote and buffer timers) because otherwise replay diverges",
+        "Notes that the server must validate inputs and the delta (clamp, rate-limit) instead of trusting the client, and defers the full netcode to a multiplayer-sync discipline",
+        "Treats wall-run and mantle entry as decisions made inside the simulation from replicated state, not from client-side one-shot events"
+      ]
+    },
+    {
+      "id": "moving-platform-slope-swim",
+      "tests": [
+        "moving platforms",
+        "slopes",
+        "swim",
+        "performance",
+        "engine selection"
+      ],
+      "prompt": "In a Bevy 0.20 game with a custom kinematic controller I have three problems. 1) The player slides sideways off a conveyor-like moving platform and when the platform rotates the player does not rotate with it. 2) Walking down a slope the player becomes airborne and the ground flag flickers, which breaks coyote time. 3) I need swimming: entering and leaving water, surfacing, and leaving water onto a ledge. Explain the fixes, give a short plan of a movement state machine that covers all of this, and tell me what to measure and what budget to expect per character. I have 400 AI characters sharing the same controller.",
+      "rubric": [
+        "Platform fix: record the ground entity and the player's local-space position or the platform's per-step delta transform, and apply the platform's translation and rotation delta (including the tangential velocity from rotation) before the character's own movement; inherit velocity when leaving the platform",
+        "Slope fix: ground snap or a downward probe sized to the step and slope, applied only if grounded before and not jumping; and a separate grounded-state debounce or hysteresis so the flag does not flicker",
+        "Defines the ground flag with a slope limit test using the surface normal (angle against up), distinguishing walkable ground from steep surfaces that should slide",
+        "Swim: a water volume query with immersion depth (submerged fraction at a reference point such as chest or eye), thresholds for entering and exiting with hysteresis, buoyancy and drag, and a surface hop onto a ledge by testing for a ledge near the surface",
+        "State machine: explicit states (grounded, airborne, swimming, plus others), one place where transitions are decided in a fixed order, each state owning its own acceleration and gravity, and entry and exit actions",
+        "Runs movement in the fixed update schedule in Bevy (FixedUpdate or FixedPostUpdate as the current docs name it) rather than Update, with transform interpolation or smoothing for rendering",
+        "For 400 characters: avoids per-character full shape casts every tick where not needed (reduce rate, simple ground probes, cheaper queries, spatial culling, sleeping), and says to measure per-character cost and the cast count on the target hardware, with any budget labelled as an illustrative target rather than a fact",
+        "Does not invent a Bevy built-in character controller: states plainly that Bevy core has no kinematic character controller and that a physics plugin or own code is needed"
+      ]
+    }
+  ]
+}
